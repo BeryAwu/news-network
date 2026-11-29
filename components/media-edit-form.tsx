@@ -1,5 +1,5 @@
 "use client";
-import { DEFAULT_SITE_COLOR } from "@/lib/site-brand";
+import { SITE_EDITIONS, defaultColorFor, defaultEditionFor } from "@/lib/site-brand";
 
 import "@/app/css/media.css";
 import { useRef, useState } from "react";
@@ -23,6 +23,7 @@ const apiFields: Record<string, string> = {
   slug: "Kode media terlalu pendek. Tulis minimal 2 karakter, huruf kecil dan tanda hubung.",
   themePrimary: "Kode warna belum benar. Pilih warna dengan kotak warna, atau tulis 7 karakter seperti #176B4A.",
   themeTagline: "Tagline maksimal 160 karakter. Persingkat tulisannya.",
+  themeEdition: "Pilih salah satu gaya edisi dari daftar.",
   themeLogoUrl: `Alamat logo harus dimulai dengan ${LOGO_PREFIX} (gambar dari Cloudinary).`,
   niche: "Fokus liputan maksimal 500 karakter. Persingkat tulisannya.",
   targetAudience: "Pembaca utama maksimal 500 karakter. Persingkat tulisannya.",
@@ -45,22 +46,26 @@ function contrastAgainstWhite(hex: string) {
   return 1.05 / (luminance + 0.05);
 }
 
-export default function MediaEditForm({ site }: { site: Site }) {
+/** `ordinal` is the media's creation-order index, which picks its automatic edition and colour. */
+export default function MediaEditForm({ site, ordinal }: { site: Site; ordinal: number }) {
   const router = useRouter();
   const advancedRef = useRef<HTMLDetailsElement>(null);
-  const theme = (typeof site.themeConfig === "object" && site.themeConfig !== null ? site.themeConfig : {}) as { primary?: string; tagline?: string; logoUrl?: string | null };
+  const theme = (typeof site.themeConfig === "object" && site.themeConfig !== null ? site.themeConfig : {}) as { primary?: string; tagline?: string; logoUrl?: string | null; edition?: string };
   const profile = site.profile;
   const [displayName, setDisplayName] = useState(site.displayName);
   const [primary, setPrimary] = useState(theme.primary || "");
   const [tagline, setTagline] = useState(theme.tagline || "");
   const [logoUrl, setLogoUrl] = useState(theme.logoUrl || "");
+  const [edition, setEdition] = useState(theme.edition || "");
+  const autoEdition = SITE_EDITIONS.find((e) => e.key === defaultEditionFor(ordinal))!;
+  const houseColor = defaultColorFor(ordinal);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
 
   const id = (key: string) => `${site.id}-${key}`;
-  const brand = HEX.test(primary) ? primary : DEFAULT_SITE_COLOR;
+  const brand = HEX.test(primary) ? primary : houseColor;
   const tooLight = contrastAgainstWhite(brand) < 3;
   const logoValid = logoUrl.startsWith(LOGO_PREFIX) && URL.canParse(logoUrl);
 
@@ -140,17 +145,25 @@ export default function MediaEditForm({ site }: { site: Site }) {
     <hr className="divider"/>
 
     <section className="form-section">
-      <div className="form-intro"><h3>Tampilan situs</h3><p>Semua media memakai tata letak yang sama. Nama, logo, warna, dan tagline yang membedakan. Pratinjau berubah saat Anda mengetik.</p></div>
+      <div className="form-intro"><h3>Tampilan situs</h3><p>Gaya edisi menentukan kepala halaman, huruf, dan susunan berita. Warna, nama, logo, dan tagline melengkapinya. Pratinjau berubah saat Anda mengetik.</p></div>
       <div className="theme-layout">
         <div className="stack">
+          <div className="field">
+            <label htmlFor={id("themeEdition")}>Gaya edisi</label>
+            <select {...props("themeEdition")} value={edition} onChange={(event) => setEdition(event.target.value)}>
+              <option value="">Otomatis ({autoEdition.label})</option>
+              {SITE_EDITIONS.map((e) => <option key={e.key} value={e.key}>{e.label}</option>)}
+            </select>
+            {help("themeEdition", (SITE_EDITIONS.find((e) => e.key === (edition || autoEdition.key)) ?? autoEdition).hint + " Otomatis berarti tiap media mendapat gaya yang berbeda dari media lain.")}
+          </div>
           <div className="field">
             <label htmlFor={id("themePrimary")}>Warna utama</label>
             <div className="color-row">
               <input type="color" className="color-swatch" value={brand} onChange={(event) => setPrimary(event.target.value)} aria-label="Pilih warna utama dengan kotak warna"/>
-              <input {...props("themePrimary")} value={primary} onChange={(event) => setPrimary(event.target.value.trim())} maxLength={7} placeholder={DEFAULT_SITE_COLOR} spellCheck={false} autoComplete="off" inputMode="text" className="color-hex"/>
+              <input {...props("themePrimary")} value={primary} onChange={(event) => setPrimary(event.target.value.trim())} maxLength={7} placeholder={houseColor} spellCheck={false} autoComplete="off" inputMode="text" className="color-hex"/>
               <button type="button" className="btn btn-quiet" onClick={() => setPrimary("")} disabled={!primary}>Pakai warna bawaan</button>
             </div>
-            {help("themePrimary", "Semua media memakai tata letak yang sama; warna ini yang membedakan. Dipakai untuk menu, tombol, label kategori, dan tautan. Kosong berarti biru bawaan.")}
+            {help("themePrimary", `Dipakai untuk kepala halaman, menu, label kategori, dan tautan. Kosong berarti warna bawaan media ini (${houseColor}).`)}
             {tooLight && <p className="field-error">Warna ini terang. Tulisan putih di tombol akan sulit dibaca, jadi pilih yang lebih gelap.</p>}
           </div>
           <div className="field">

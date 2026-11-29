@@ -11,6 +11,7 @@ import CategoryManager from "@/components/category-manager";
 import WritingSkillsToggle from "@/components/writing-skills-toggle";
 import MediaDelete from "@/components/media-delete";
 import { db } from "@/lib/db";
+import { mediaOrdinal } from "@/lib/site";
 import "@/app/css/media.css";
 
 export const dynamic = "force-dynamic";
@@ -99,7 +100,7 @@ export default async function MediaPage({ searchParams }: { searchParams: Promis
       </nav>}
 
       <section className="card media-panel" aria-label={tabLabels[active]}>
-        {active === "profil" && <MediaEditForm site={{ id: selected.id, name: selected.name, displayName: selected.displayName, slug: selected.slug, status: selected.status, publisherDisclosure: selected.publisherDisclosure, ownershipDisclosure: selected.ownershipDisclosure, newsroomByline: selected.newsroomByline, themeConfig: selected.themeConfig, profile }} />}
+        {active === "profil" && <MediaEditForm site={{ id: selected.id, name: selected.name, displayName: selected.displayName, slug: selected.slug, status: selected.status, publisherDisclosure: selected.publisherDisclosure, ownershipDisclosure: selected.ownershipDisclosure, newsroomByline: selected.newsroomByline, themeConfig: selected.themeConfig, profile }} ordinal={await mediaOrdinal(selected)} />}
         {active === "alamat" && <DomainForm site={{ id: selected.id, displayName: selected.displayName, domains: selected.domains.map((domain) => ({ id: domain.id, hostname: domain.hostname, isCanonical: domain.isCanonical, isActive: domain.isActive, verificationStatus: domain.verificationStatus })) }} />}
         {active === "kategori" && <CategoryManager mediaSiteId={selected.id} categories={categories} editable={canEditCategories} />}
         {active === "gaya" && <WritingSkillsToggle mediaSiteId={selected.id} />}

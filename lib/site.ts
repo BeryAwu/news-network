@@ -5,7 +5,7 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { normalizeHostname } from "@/lib/security";
 import { editorialEvidenceSnapshotSchema } from "@/lib/editorial-evidence";
-import { DEFAULT_SITE_COLOR } from "@/lib/site-brand";
+import { SITE_EDITION_KEYS, defaultColorFor, defaultEditionFor, type SiteEdition } from "@/lib/site-brand";
 
 export const SITE_PAGE_SIZE = 12;
 
@@ -37,13 +37,20 @@ const themeSchema = z.object({
   primary: z.string().regex(/^#[0-9a-fA-F]{6}$/).nullable().catch(null),
   tagline: z.string().max(160).catch(""),
   logoUrl: z.string().url().startsWith("https://res.cloudinary.com/").nullable().catch(null),
+  edition: z.enum(SITE_EDITION_KEYS).nullable().catch(null),
 });
 /** What differs between media sites. A `template` key saved by the old design picker is ignored. */
-export interface SiteTheme { primary: string; tagline: string; logoUrl: string | null }
-export function parseTheme(raw: unknown): SiteTheme {
+export interface SiteTheme { primary: string; tagline: string; logoUrl: string | null; edition: SiteEdition }
+/** `ordinal` (see mediaOrdinal) picks a stable colour and edition when the media has not chosen one. */
+export function parseTheme(raw: unknown, ordinal = 0): SiteTheme {
   const input = typeof raw === "object" && raw !== null ? raw as Record<string, unknown> : {};
-  const parsed = themeSchema.parse({ primary: input.primary ?? null, tagline: input.tagline ?? "", logoUrl: input.logoUrl ?? null });
-  return { ...parsed, primary: parsed.primary ?? DEFAULT_SITE_COLOR };
+  const parsed = themeSchema.parse({ primary: input.primary ?? null, tagline: input.tagline ?? "", logoUrl: input.logoUrl ?? null, edition: input.edition ?? null });
+  return { ...parsed, primary: parsed.primary ?? defaultColorFor(ordinal), edition: parsed.edition ?? defaultEditionFor(ordinal) };
+}
+
+/** How many media were created before this one: the stable index behind its default edition and colour. */
+export function mediaOrdinal(media: { id: string; createdAt: Date }) {
+  return db.mediaSite.count({ where: { OR: [{ createdAt: { lt: media.createdAt } }, { createdAt: media.createdAt, id: { lt: media.id } }] } });
 }
 
 export async function requestHostname() {
@@ -70,7 +77,7 @@ export async function resolveSite(): Promise<Site> {
   });
   if (!domain) notFound();
   const media = domain.mediaSite;
-  return { domainId: domain.id, hostname, media, theme: parseTheme(media.themeConfig) };
+  return { domainId: domain.id, hostname, media, theme: parseTheme(media.themeConfig, await mediaOrdinal(media)) };
 }
 export interface Site {
   domainId: string;

@@ -20,6 +20,11 @@ const reading = localFont({
   display: "swap",
 });
 
+/** Edition faces, loaded only by the editions whose CSS asks for them. */
+const editionSerif = localFont({ src: "../../app/fonts/LibreBaskerville-latin.woff2", weight: "400 700", variable: "--site-font-serif", display: "swap", preload: false });
+const editionSlab = localFont({ src: "../../app/fonts/ZillaSlab-700-latin.woff2", weight: "700", variable: "--site-font-slab", display: "swap", preload: false });
+const editionCondensed = localFont({ src: "../../app/fonts/BarlowCondensed-700-latin.woff2", weight: "700", variable: "--site-font-condensed", display: "swap", preload: false });
+
 const tz = "Asia/Jakarta";
 const dateFormat = new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "long", year: "numeric", timeZone: tz });
 const shortDateFormat = new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "short", year: "numeric", timeZone: tz });
@@ -64,15 +69,15 @@ function Nav({ site, current }: { site: Site; current?: string }) {
 }
 
 /**
- * The one layout every media site shares. Only the name, logo, tagline and brand colour change per media:
- * the colour is fed in as --brand and everything else is fixed in app/site.css.
+ * The one page structure every media site shares. The media's edition (data-edition) restyles it in app/site.css,
+ * and its colour is fed in as --brand, so sister sites look different while the markup and SEO stay identical.
  */
 export function SiteShell({ site, children, query = "", current }: { site: Site; children: ReactNode; query?: string; current?: string }) {
   const { media, theme } = site;
   const style = { "--brand": theme.primary, "--brand-ink": inkOn(theme.primary) } as CSSProperties;
   const year = new Date().getFullYear();
   return (
-    <div className={`site ${display.variable} ${reading.variable}`} style={style}>
+    <div className={`site ${display.variable} ${reading.variable} ${editionSerif.variable} ${editionSlab.variable} ${editionCondensed.variable}`} data-edition={theme.edition} style={style}>
       <a className="site-skip" href="#konten">Langsung ke isi</a>
       <div className="site-topbar">
         <div className="site-wrap site-topbar-row">
