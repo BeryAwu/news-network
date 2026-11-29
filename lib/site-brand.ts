@@ -11,6 +11,11 @@ export const SITE_EDITIONS = [
   { key: "kabar", label: "Kabar", hint: "Modern: huruf grotesk tebal, garis warna di atas tiap rubrik." },
   { key: "warta", label: "Warta", hint: "Kepala halaman gelap, judul slab yang kuat, kesan majalah." },
   { key: "lini", label: "Lini", hint: "Minimalis: banyak ruang putih, judul ringkas, daftar bernomor." },
+  { key: "pos", label: "Pos", hint: "Tabloid: nama media dalam blok warna, judul huruf kapital condensed, label rubrik berlatar." },
+  { key: "jurnal", label: "Jurnal", hint: "Koran klasik: kertas krem, nama media serif rata kiri, foto utama di kanan." },
+  { key: "pena", label: "Pena", hint: "Majalah editorial: judul serif halus, ruang lega, menu huruf kecil di tengah." },
+  { key: "sinar", label: "Sinar", hint: "Cerah: kepala rubrik berlatar warna media, kartu bergaris warna di atas." },
+  { key: "tribun", label: "Tribun", hint: "Portal padat: menu berwarna media di bawah kepala putih, label rubrik kotak." },
 ] as const;
 export type SiteEdition = (typeof SITE_EDITIONS)[number]["key"];
 export const SITE_EDITION_KEYS = SITE_EDITIONS.map((e) => e.key) as [SiteEdition, ...SiteEdition[]];

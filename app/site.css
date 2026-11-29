@@ -263,7 +263,7 @@ html, body { overflow-x: clip; }
 
 
 /* ───────────────────────── Editions ─────────────────────────
- * Same markup, five newsroom looks. Each block only overrides tokens and a handful of components.
+ * Same markup, ten newsroom looks. Each block only overrides tokens and a handful of components.
  */
 
 /* Harian — broadsheet. Centred serif nameplate between rules, serif headlines, story copy beside the lead photo. */
@@ -347,31 +347,128 @@ html, body { overflow-x: clip; }
 .site[data-edition="lini"] .site-rec-list .site-row-media { display: none; }
 .site[data-edition="lini"] .site-rec-list .site-row::before { counter-increment: rank; content: counter(rank); color: var(--brand); font-size: 26px; font-weight: 800; line-height: 1; }
 
-/* Harian, Kabar and Lini set the lead story as photo + copy on paper instead of text over a darkened photo. */
-.site:is([data-edition="harian"], [data-edition="kabar"], [data-edition="lini"]) .site-hero { background: var(--paper); }
-.site:is([data-edition="harian"], [data-edition="kabar"], [data-edition="lini"]) .site-hero-slide { aspect-ratio: auto; min-height: 440px; }
-.site:is([data-edition="harian"], [data-edition="kabar"], [data-edition="lini"]) .site-hero-slide::after { display: none; }
-.site:is([data-edition="harian"], [data-edition="kabar"], [data-edition="lini"]) .site-hero-image { width: 60% !important; }
-.site:is([data-edition="harian"], [data-edition="kabar"], [data-edition="lini"]) .site-hero-copy { left: 60%; right: 0; top: 0; bottom: auto; max-width: none; padding: 8px 0 72px 32px; color: var(--ink); }
-.site:is([data-edition="harian"], [data-edition="kabar"], [data-edition="lini"]) .site-hero h2 { color: var(--ink); font-size: clamp(24px, 2.7vw, 38px); }
-.site:is([data-edition="harian"], [data-edition="kabar"], [data-edition="lini"]) .site-hero-excerpt { color: var(--ink-2); -webkit-line-clamp: 4; }
-.site:is([data-edition="harian"], [data-edition="kabar"], [data-edition="lini"]) .site-hero-byline { color: var(--muted); }
-.site:is([data-edition="harian"], [data-edition="kabar"], [data-edition="lini"]) .site-hero-byline strong { color: var(--ink); }
-.site:is([data-edition="harian"], [data-edition="kabar"], [data-edition="lini"]) .site-hero-controls { right: auto; left: calc(60% + 32px); bottom: 8px; }
-.site:is([data-edition="harian"], [data-edition="kabar"], [data-edition="lini"]) .site-hero-controls > button { border: 1px solid var(--rule); border-radius: var(--radius); }
-.site:is([data-edition="harian"], [data-edition="kabar"], [data-edition="lini"]) .site-hero-dots button { background: var(--rule); }
-.site:is([data-edition="harian"], [data-edition="kabar"], [data-edition="lini"]) .site-hero-dots button[aria-current="true"] { background: var(--brand); }
-.site:is([data-edition="harian"], [data-edition="kabar"], [data-edition="lini"]) .site-hero { border-bottom: 1px solid var(--rule); padding-bottom: 28px; }
+/* Pos — tabloid. Name in a colour block, condensed capital headlines, filled kickers. */
+.site[data-edition="pos"] { --font-headline: var(--site-font-condensed), "Barlow Condensed", "Arial Narrow", sans-serif; --ink: #111; }
+.site[data-edition="pos"] .site-topbar { background: var(--paper); }
+.site[data-edition="pos"] .site-masthead-row { padding-block: 16px; }
+.site[data-edition="pos"] .site-masthead .site-brand { padding: 8px 16px 6px; background: var(--brand); }
+.site[data-edition="pos"] .site-masthead .site-logo-mark { display: none; }
+.site[data-edition="pos"] .site-brand-name { color: var(--brand-ink); font-family: var(--font-headline); font-size: 42px; font-weight: 700; letter-spacing: 0.01em; text-transform: uppercase; }
+.site[data-edition="pos"] .site-footer .site-brand-name { color: #fff; }
+.site[data-edition="pos"] .site-nav { background: #111; border: 0; }
+.site[data-edition="pos"] .site-nav a { color: #fff; font-family: var(--font-headline); font-size: 18px; text-transform: uppercase; letter-spacing: 0.02em; }
+.site[data-edition="pos"] .site-nav a:is(:hover, [aria-current="page"]) { color: #fff; background: var(--brand); }
+.site[data-edition="pos"] .site-nav a:first-child { padding-left: 14px; }
+.site[data-edition="pos"] :is(.site-row, .site-card) h3, .site[data-edition="pos"] .site-hero h2, .site[data-edition="pos"] .site-article-head h1 { font-weight: 700; text-transform: uppercase; letter-spacing: 0; line-height: 1.02; }
+.site[data-edition="pos"] :is(.site-row, .site-card) h3 { font-size: 22px; }
+.site[data-edition="pos"] .site-rec-list .site-row h3 { font-size: 17px; }
+.site[data-edition="pos"] .site-kicker { padding: 2px 6px; background: var(--brand); color: var(--brand-ink); }
+.site[data-edition="pos"] .site-kicker:hover { text-decoration: none; background: var(--ink); color: #fff; }
+.site[data-edition="pos"] .site-section-title { display: flex; border: 0; padding: 0; }
+.site[data-edition="pos"] .site-section-title::before { content: ""; width: 10px; margin-right: 10px; background: var(--brand); }
+.site[data-edition="pos"] .site-section-title { font-family: var(--font-headline); font-size: 24px; letter-spacing: 0.02em; border-bottom: 2px solid #111; padding-bottom: 6px; }
+
+/* Jurnal — classic paper. Cream stock, left-aligned serif nameplate, lead photo on the right. */
+.site[data-edition="jurnal"] { --font-headline: var(--site-font-serif), "Libre Baskerville", Georgia, serif; --paper: #fdfbf6; --wash: #f3efe4; --rule: #ddd6c6; --ink: #22201b; --ink-2: #3f3b33; --muted: #6d675b; }
+.site[data-edition="jurnal"] .site-topbar { background: var(--paper); border-bottom: 0; }
+.site[data-edition="jurnal"] .site-masthead { border-bottom: 1px solid var(--ink); }
+.site[data-edition="jurnal"] .site-masthead .site-logo-mark { display: none; }
+.site[data-edition="jurnal"] .site-brand-name { font-family: var(--font-headline); font-size: 44px; font-weight: 400; letter-spacing: -0.02em; }
+.site[data-edition="jurnal"] .site-nav { border-top: 0; border-bottom: 1px solid var(--ink); }
+.site[data-edition="jurnal"] .site-nav a { font-family: var(--font-reading); font-size: 17px; font-weight: 500; color: var(--ink); }
+.site[data-edition="jurnal"] .site-nav a[aria-current="page"] { font-style: italic; color: var(--brand); }
+.site[data-edition="jurnal"] :is(.site-row, .site-card) h3, .site[data-edition="jurnal"] .site-hero h2, .site[data-edition="jurnal"] .site-article-head h1 { font-weight: 400; letter-spacing: -0.01em; line-height: 1.2; }
+.site[data-edition="jurnal"] .site-section-title { font-family: var(--font-reading); font-size: 22px; font-style: italic; font-weight: 500; letter-spacing: 0; text-transform: none; border-top: 1px solid var(--ink); border-bottom: 0; }
+.site[data-edition="jurnal"] .site-kicker { font-family: var(--font-reading); font-style: italic; text-transform: none; letter-spacing: 0; font-size: 15px; font-weight: 500; }
+.site[data-edition="jurnal"] .site-hero-image { left: auto !important; right: 0 !important; }
+.site.site[data-edition="jurnal"] .site-hero-copy { left: 0; right: auto; width: 40%; padding: 8px 32px 72px 0; }
+.site.site[data-edition="jurnal"] .site-hero-controls { left: 0; }
+.site[data-edition="jurnal"] .site-footer { background: var(--wash); color: var(--ink-2); border-top: 1px solid var(--ink); }
+.site[data-edition="jurnal"] .site-footer :is(.site-brand-name, h2) { color: var(--ink); }
+.site[data-edition="jurnal"] .site-footer a:hover { color: var(--brand); }
+.site[data-edition="jurnal"] .site-footer-base { border-top-color: var(--rule); color: var(--muted); }
+
+/* Pena — editorial magazine. Light serif display, centred lowercase menu, generous space. */
+.site[data-edition="pena"] { --font-headline: var(--font-reading); --ink: #1b1b1f; --rule: #e4e4e7; }
+.site[data-edition="pena"] .site-topbar { display: none; }
+.site[data-edition="pena"] .site-masthead-row { flex-direction: column; gap: 16px; padding-block: 34px 22px; }
+.site[data-edition="pena"] .site-masthead .site-logo-mark { display: none; }
+.site[data-edition="pena"] .site-brand-name { font-family: var(--font-reading); font-size: clamp(36px, 5vw, 56px); font-weight: 400; font-style: italic; letter-spacing: -0.02em; }
+.site[data-edition="pena"] .site-search { width: min(360px, 100%); }
+.site[data-edition="pena"] .site-nav { border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+.site[data-edition="pena"] .site-nav-row { justify-content: safe center; gap: 12px; }
+.site[data-edition="pena"] .site-nav a { font-weight: 500; text-transform: lowercase; color: var(--ink-2); }
+.site[data-edition="pena"] .site-nav a:first-child { padding-left: 14px; }
+.site[data-edition="pena"] :is(.site-row, .site-card) h3, .site[data-edition="pena"] .site-hero h2, .site[data-edition="pena"] .site-article-head h1 { font-weight: 500; letter-spacing: -0.015em; line-height: 1.18; }
+.site[data-edition="pena"] :is(.site-row, .site-card) h3 { font-size: 22px; }
+.site[data-edition="pena"] .site-rec-list .site-row h3 { font-size: 17px; }
+.site[data-edition="pena"] .site-hero h2 { font-size: clamp(30px, 3.8vw, 52px); }
+.site[data-edition="pena"] .site-hero-slide::after { background: linear-gradient(to top, rgb(0 0 0 / 0.9) 0%, rgb(0 0 0 / 0.65) 45%, rgb(0 0 0 / 0) 80%); }
+.site[data-edition="pena"] .site-section-title { text-align: center; border-top: 0; border-bottom: 0; font-family: var(--font-reading); font-size: 26px; font-style: italic; font-weight: 400; letter-spacing: 0; text-transform: none; }
+.site[data-edition="pena"] .site-section-title::after { content: ""; display: block; width: 40px; height: 2px; margin: 10px auto 0; background: var(--brand); }
+.site[data-edition="pena"] .site-kicker { letter-spacing: 0.14em; font-size: 11px; }
+.site[data-edition="pena"] .site-row { padding-block: 26px; }
+
+/* Sinar — bright. Section heads on the media colour, cards topped with a colour bar. */
+.site[data-edition="sinar"] { --wash: color-mix(in srgb, var(--brand) 6%, white); }
+.site[data-edition="sinar"] .site-topbar { background: var(--brand); color: var(--brand-ink); border: 0; }
+.site[data-edition="sinar"] .site-brand-name { font-weight: 800; letter-spacing: -0.035em; color: var(--brand-deep); }
+.site[data-edition="sinar"] .site-nav { border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+.site[data-edition="sinar"] .site-nav a { color: var(--ink); }
+.site[data-edition="sinar"] .site-nav a[aria-current="page"] { color: var(--brand-deep); box-shadow: inset 0 -3px 0 var(--brand); }
+.site[data-edition="sinar"] .site-section-title { display: inline-block; padding: 8px 14px; border: 0; background: var(--brand); color: var(--brand-ink); font-size: 14px; }
+.site[data-edition="sinar"] .site-section-title + * { border-top: 2px solid var(--brand); }
+.site[data-edition="sinar"] .site-card { padding-top: 12px; border-top: 4px solid var(--brand); }
+.site[data-edition="sinar"] :is(.site-row, .site-card) h3 { font-weight: 700; }
+.site[data-edition="sinar"] .site-hero { background: var(--wash); padding: 24px; }
+.site[data-edition="sinar"] .site-hero-copy { padding-right: 24px; }
+
+/* Tribun — dense portal. White masthead, menu bar in the media colour, boxed kickers, tight rows. */
+.site[data-edition="tribun"] { --gutter: 22px; }
+.site[data-edition="tribun"] .site-topbar { background: var(--paper); }
+.site[data-edition="tribun"] .site-masthead-row { padding-block: 12px; }
+.site[data-edition="tribun"] .site-brand-name { font-size: 30px; font-weight: 800; letter-spacing: -0.03em; }
+.site[data-edition="tribun"] .site-nav { background: var(--brand); border: 0; }
+.site[data-edition="tribun"] .site-nav a { min-height: 44px; color: var(--brand-ink); font-size: 14px; font-weight: 700; }
+.site[data-edition="tribun"] .site-nav a:first-child { padding-left: 14px; }
+.site[data-edition="tribun"] .site-nav a:is(:hover, [aria-current="page"]) { color: var(--brand-ink); background: var(--brand-deep); }
+.site[data-edition="tribun"] .site-kicker { padding: 1px 6px; border: 1px solid var(--brand); }
+.site[data-edition="tribun"] .site-row { gap: 16px; padding-block: 14px; }
+.site[data-edition="tribun"] .site-row h3 { font-size: 18px; }
+.site[data-edition="tribun"] .site-section-title { border-top: 0; border-bottom: 2px solid var(--brand); padding: 0 0 8px; color: var(--brand-deep); }
+.site[data-edition="tribun"] .site-hero-slide { aspect-ratio: 21 / 9; min-height: 340px; }
+
+/* Harian, Kabar, Lini, Jurnal and Sinar set the lead story as photo + copy on paper instead of text over a darkened photo. */
+.site:is([data-edition="harian"], [data-edition="kabar"], [data-edition="lini"], [data-edition="jurnal"], [data-edition="sinar"]) .site-hero { background: var(--paper); }
+.site:is([data-edition="harian"], [data-edition="kabar"], [data-edition="lini"], [data-edition="jurnal"], [data-edition="sinar"]) .site-hero-slide { aspect-ratio: auto; min-height: 440px; }
+.site:is([data-edition="harian"], [data-edition="kabar"], [data-edition="lini"], [data-edition="jurnal"], [data-edition="sinar"]) .site-hero-slide::after { display: none; }
+.site:is([data-edition="harian"], [data-edition="kabar"], [data-edition="lini"], [data-edition="jurnal"], [data-edition="sinar"]) .site-hero-image { width: 60% !important; }
+.site:is([data-edition="harian"], [data-edition="kabar"], [data-edition="lini"], [data-edition="jurnal"], [data-edition="sinar"]) .site-hero-copy { left: 60%; right: 0; top: 0; bottom: auto; max-width: none; padding: 8px 0 72px 32px; color: var(--ink); }
+.site:is([data-edition="harian"], [data-edition="kabar"], [data-edition="lini"], [data-edition="jurnal"], [data-edition="sinar"]) .site-hero h2 { color: var(--ink); font-size: clamp(24px, 2.7vw, 38px); }
+.site:is([data-edition="harian"], [data-edition="kabar"], [data-edition="lini"], [data-edition="jurnal"], [data-edition="sinar"]) .site-hero-excerpt { color: var(--ink-2); -webkit-line-clamp: 4; }
+.site:is([data-edition="harian"], [data-edition="kabar"], [data-edition="lini"], [data-edition="jurnal"], [data-edition="sinar"]) .site-hero-byline { color: var(--muted); }
+.site:is([data-edition="harian"], [data-edition="kabar"], [data-edition="lini"], [data-edition="jurnal"], [data-edition="sinar"]) .site-hero-byline strong { color: var(--ink); }
+.site:is([data-edition="harian"], [data-edition="kabar"], [data-edition="lini"], [data-edition="jurnal"], [data-edition="sinar"]) .site-hero-controls { right: auto; left: calc(60% + 32px); bottom: 8px; }
+.site:is([data-edition="harian"], [data-edition="kabar"], [data-edition="lini"], [data-edition="jurnal"], [data-edition="sinar"]) .site-hero-controls > button { border: 1px solid var(--rule); border-radius: var(--radius); }
+.site:is([data-edition="harian"], [data-edition="kabar"], [data-edition="lini"], [data-edition="jurnal"], [data-edition="sinar"]) .site-hero-dots button { background: var(--rule); }
+.site:is([data-edition="harian"], [data-edition="kabar"], [data-edition="lini"], [data-edition="jurnal"], [data-edition="sinar"]) .site-hero-dots button[aria-current="true"] { background: var(--brand); }
+.site:is([data-edition="harian"], [data-edition="kabar"], [data-edition="lini"], [data-edition="jurnal"], [data-edition="sinar"]) .site-hero { border-bottom: 1px solid var(--rule); padding-bottom: 28px; }
 
 @media (max-width: 860px) {
-  .site:is([data-edition="harian"], [data-edition="kabar"], [data-edition="lini"]) .site-hero-slide { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
-  .site:is([data-edition="harian"], [data-edition="kabar"], [data-edition="lini"]) .site-hero-image { position: relative !important; width: 100% !important; height: auto !important; aspect-ratio: 16 / 10; }
-  .site:is([data-edition="harian"], [data-edition="kabar"], [data-edition="lini"]) .site-hero-copy { position: relative; left: 0; padding: 18px 0 8px; }
-  .site:is([data-edition="harian"], [data-edition="kabar"], [data-edition="lini"]) .site-hero-excerpt { display: -webkit-box; -webkit-line-clamp: 3; }
-  .site:is([data-edition="harian"], [data-edition="kabar"], [data-edition="lini"]) .site-hero-controls { position: static; justify-content: flex-start; padding: 12px 0 0; background: transparent; }
-  .site:is([data-edition="harian"], [data-edition="kabar"], [data-edition="lini"]) .site-hero-controls > button { background: var(--paper); }
+  .site:is([data-edition="harian"], [data-edition="kabar"], [data-edition="lini"], [data-edition="jurnal"], [data-edition="sinar"]) .site-hero-slide { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+  .site:is([data-edition="harian"], [data-edition="kabar"], [data-edition="lini"], [data-edition="jurnal"], [data-edition="sinar"]) .site-hero-image { position: relative !important; width: 100% !important; height: auto !important; aspect-ratio: 16 / 10; }
+  .site:is([data-edition="harian"], [data-edition="kabar"], [data-edition="lini"], [data-edition="jurnal"], [data-edition="sinar"]) .site-hero-copy { position: relative; left: 0; padding: 18px 0 8px; }
+  .site:is([data-edition="harian"], [data-edition="kabar"], [data-edition="lini"], [data-edition="jurnal"], [data-edition="sinar"]) .site-hero-excerpt { display: -webkit-box; -webkit-line-clamp: 3; }
+  .site:is([data-edition="harian"], [data-edition="kabar"], [data-edition="lini"], [data-edition="jurnal"], [data-edition="sinar"]) .site-hero-controls { position: static; justify-content: flex-start; padding: 12px 0 0; background: transparent; }
+  .site:is([data-edition="harian"], [data-edition="kabar"], [data-edition="lini"], [data-edition="jurnal"], [data-edition="sinar"]) .site-hero-controls > button { background: var(--paper); }
   .site[data-edition="harian"] .site-nav-row { justify-content: flex-start; }
   .site[data-edition="metro"] .site-brand-name, .site[data-edition="warta"] .site-brand-name { font-size: 30px; }
+  .site:is([data-edition="pos"], [data-edition="jurnal"]) .site-brand-name { font-size: 32px; }
+  .site[data-edition="pena"] .site-nav-row { justify-content: flex-start; }
+  .site[data-edition="jurnal"] .site-hero-image { right: auto !important; }
+  .site.site[data-edition="jurnal"] .site-hero-copy { width: auto; padding: 18px 0 8px; }
+  .site[data-edition="sinar"] .site-hero { padding: 14px; }
+  .site[data-edition="tribun"] .site-hero-slide { aspect-ratio: 4 / 5; min-height: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
