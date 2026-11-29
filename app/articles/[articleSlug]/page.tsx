@@ -114,8 +114,8 @@ export default async function ArticlePage({ params }: Props) {
         </header>
         {image && (
           <figure className="site-article-figure">
-            <Image src={cloudinaryUrl(image.secureUrl, "f_auto,q_auto,w_1600")} alt={image.altText} width={image.width} height={image.height} sizes="(max-width: 980px) 100vw, 960px" priority unoptimized />
-            {(image.caption || image.credit || image.isAiGenerated) && <figcaption>{[image.caption, image.credit, image.isAiGenerated ? "Ilustrasi buatan AI" : ""].filter(Boolean).join(", ")}</figcaption>}
+            <Image src={cloudinaryUrl(image.secureUrl, "f_auto,q_auto,w_1600")} alt={image.altText || snapshot.title} width={image.width} height={image.height} sizes="(max-width: 980px) 100vw, 960px" priority unoptimized />
+            {(image.caption || image.credit) && <figcaption>{[image.caption, image.credit].filter(Boolean).join(", ")}</figcaption>}
           </figure>
         )}
         <div className="site-body">
@@ -138,15 +138,14 @@ export default async function ArticlePage({ params }: Props) {
           <div className="site-gallery">
             {snapshot.gallery.map((g) => (
               <figure key={g.secureUrl}>
-                <Image src={cloudinaryUrl(g.secureUrl, "f_auto,q_auto,w_1000")} alt={g.altText} width={g.width} height={g.height} sizes="(max-width: 760px) 100vw, 720px" unoptimized />
-                {(g.caption || g.credit || g.isAiGenerated) && <figcaption>{[g.caption, g.credit, g.isAiGenerated ? "Ilustrasi buatan AI" : ""].filter(Boolean).join(", ")}</figcaption>}
+                <Image src={cloudinaryUrl(g.secureUrl, "f_auto,q_auto,w_1000")} alt={g.altText || g.caption || snapshot.title} width={g.width} height={g.height} sizes="(max-width: 760px) 100vw, 720px" unoptimized />
+                {(g.caption || g.credit) && <figcaption>{[g.caption, g.credit].filter(Boolean).join(", ")}</figcaption>}
               </figure>
             ))}
           </div>
         )}
         {snapshot.tags.length > 0 && <ul className="site-tags" aria-label="Topik">{snapshot.tags.map((t) => <li key={t}>{t}</li>)}</ul>}
         <div className="site-article-share-end"><ShareBar url={url} title={snapshot.title} /></div>
-        {snapshot.aiAssisted && <p className="site-well">Naskah ini dibuat dengan bantuan AI. Redaksi {site.media.displayName} memeriksa dan menyetujuinya sebelum terbit.</p>}
         {snapshot.uncertainties.length > 0 && (
           <section className="site-evidence">
             <h2>Catatan redaksi</h2>

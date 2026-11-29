@@ -128,7 +128,7 @@ export function Byline({ item, withTime = false }: { item: Pick<SiteListItem, "a
 
 function Thumb({ item, width, height, sizes }: { item: SiteListItem; width: number; height: number; sizes: string }) {
   if (!item.image) return <div className="site-thumb site-thumb-empty" aria-hidden="true" />;
-  return <Image className="site-thumb" src={cloudinaryUrl(item.image.secureUrl, `f_auto,q_auto,c_fill,w_${width},h_${height}`)} alt={item.image.altText} width={width} height={height} sizes={sizes} unoptimized />;
+  return <Image className="site-thumb" src={cloudinaryUrl(item.image.secureUrl, `f_auto,q_auto,c_fill,w_${width},h_${height}`)} alt={item.image.altText || item.title} width={width} height={height} sizes={sizes} unoptimized />;
 }
 
 /** One story as a row: picture on the left, headline and byline on the right. */

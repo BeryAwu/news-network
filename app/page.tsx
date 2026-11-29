@@ -26,7 +26,7 @@ export async function generateMetadata({ searchParams }: { searchParams: SearchP
   const pageNumber = Math.max(1, Number(params.page) || 1);
   const site = await resolveSite();
   const origin = await requestOrigin();
-  const description = site.media.description || site.theme.tagline || `Berita terbaru dari ${site.media.displayName}`;
+  const description = site.media.description || site.theme.tagline || `${site.media.displayName}: berita terbaru, terkini dan terpercaya hari ini. Baca kabar ${site.media.categories.slice(0, 4).map((c) => c.name.toLowerCase()).join(", ") || "terbaru"} selengkapnya.`;
   return {
     icons: { icon: [{ url: "/site-icon", type: "image/svg+xml" }] },
     title: { absolute: pageNumber > 1 ? `${site.media.displayName} · Halaman ${pageNumber}` : site.media.displayName },
@@ -34,7 +34,7 @@ export async function generateMetadata({ searchParams }: { searchParams: SearchP
     // Search result pages are thin and endless; keep them out of the index but let crawlers follow the stories.
     robots: params.q ? { index: false, follow: true } : SITE_ROBOTS,
     alternates: { canonical: pageNumber > 1 ? `${origin}/?page=${pageNumber}` : origin + "/", types: { "application/rss+xml": origin + "/rss.xml" } },
-    openGraph: { type: "website", siteName: site.media.displayName, title: site.media.displayName, description, url: origin + "/", locale: site.media.defaultLocale.replace("-", "_") },
+    openGraph: { type: "website", siteName: site.media.displayName, title: site.media.displayName, description, url: origin + "/", locale: site.media.defaultLocale.replace("-", "_"), images: [{ url: siteLogoUrl(site, origin) }] },
   };
 }
 
@@ -101,6 +101,7 @@ export default async function Home({ searchParams }: { searchParams: SearchParam
   return (
     <SiteShell site={site} current="home">
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdScript(jsonLd)} />
+      <h1 className="site-visually-hidden">{site.media.displayName}: berita terbaru hari ini</h1>
       {page === 1 && <HeroSlider slides={slides} />}
       <div className="site-home-grid">
         <section aria-labelledby="terbaru">

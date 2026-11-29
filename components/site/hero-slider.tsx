@@ -61,7 +61,7 @@ export default function HeroSlider({ slides }: { slides: HeroSlide[] }) {
         {slides.map((slide, i) => (
           <article key={slide.slug} className="site-hero-slide" aria-roledescription="slide" aria-label={`${i + 1} dari ${count}`} aria-hidden={i !== index} inert={i !== index}>
             {slide.imageUrl
-              ? <Image className="site-hero-image" src={slide.imageUrl} alt={slide.imageAlt} fill sizes="(max-width: 1240px) 100vw, 1200px" priority={i === 0} unoptimized />
+              ? <Image className="site-hero-image" src={slide.imageUrl} alt={slide.imageAlt || slide.title} fill sizes="(max-width: 1240px) 100vw, 1200px" priority={i === 0} unoptimized />
               : <div className="site-hero-image site-hero-image-empty" aria-hidden="true" />}
             <div className="site-hero-copy">
               {slide.category && <Link className="site-hero-kicker" href={`/kategori/${slide.category.slug}`}>{slide.category.name}</Link>}
