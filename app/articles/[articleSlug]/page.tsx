@@ -8,7 +8,7 @@ import { db } from "@/lib/db";
 import { AUTHOR_COOKIE, verifyAuthorToken } from "@/lib/author-link";
 import ShareBar from "@/components/site/share-bar";
 import { SectionTitle, SiteShell, StoryCard, StoryRow, formatLongDate, formatTime } from "@/components/site/shell";
-import { adjacentPublished, cloudinaryUrl, findPublished, listPublished, paragraphs, requestOrigin, resolveSite, type SiteListItem } from "@/lib/site";
+import { SITE_ROBOTS, adjacentPublished, cloudinaryUrl, findPublished, jsonLdScript, listPublished, paragraphs, requestOrigin, resolveSite, siteLogoUrl, type SiteListItem } from "@/lib/site";
 
 /** True when the visitor holds a valid author cookie for this host and wrote the story (or is an owner or admin). */
 async function viewerCanEdit(hostname: string, authorId: string) {
@@ -34,8 +34,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const image = snapshot.featuredAsset ? cloudinaryUrl(snapshot.featuredAsset.secureUrl, "f_auto,q_auto,c_fill,w_1200,h_630") : undefined;
   return {
     icons: { icon: [{ url: "/site-icon", type: "image/svg+xml" }] },
-    title: { absolute: `${title} · ${site.media.displayName}` }, description, keywords: snapshot.tags, alternates: { canonical: url },
-    openGraph: { type: "article", title, description, url, siteName: site.media.displayName, publishedTime: found.publishedAt?.toISOString(), tags: snapshot.tags, ...(image ? { images: [{ url: image, width: 1200, height: 630, alt: snapshot.featuredAsset?.altText }] } : {}) },
+    title: { absolute: `${title} · ${site.media.displayName}` }, description, keywords: snapshot.tags, alternates: { canonical: url }, robots: SITE_ROBOTS,
+    authors: [{ name: snapshot.authorName || site.media.newsroomByline }],
+    openGraph: { type: "article", title, description, url, siteName: site.media.displayName, locale: site.media.defaultLocale.replace("-", "_"), publishedTime: found.publishedAt?.toISOString(), modifiedTime: found.updatedAt.toISOString(), section: found.category?.name, authors: [snapshot.authorName || site.media.newsroomByline], tags: snapshot.tags, ...(image ? { images: [{ url: image, width: 1200, height: 630, alt: snapshot.featuredAsset?.altText }] } : {}) },
     twitter: { card: image ? "summary_large_image" : "summary", title, description, ...(image ? { images: [image] } : {}) },
   };
 }
@@ -64,18 +65,33 @@ export default async function ArticlePage({ params }: Props) {
   /** "Baca juga" boxes after the 3rd and 7th paragraph, as long as the story is long enough to carry them. */
   const inlineAfter = new Map<number, SiteListItem>();
   readAlso.forEach((item, i) => { const at = 2 + i * 4; if (at < body.length - 1) inlineAfter.set(at, item); });
-  const jsonLd = {
+  const wordCount = snapshot.body.split(/\s+/).filter(Boolean).length;
+  const jsonLd = [{
     "@context": "https://schema.org", "@type": "NewsArticle",
-    headline: snapshot.title, description: snapshot.metaDescription || snapshot.excerpt,
-    mainEntityOfPage: `${origin}/articles/${snapshot.slug}`,
-    datePublished: publishedAt?.toISOString(), inLanguage: site.media.defaultLocale,
-    author: snapshot.authorName ? { "@type": "Person", name: snapshot.authorName } : { "@type": "Organization", name: site.media.newsroomByline },
-    publisher: { "@type": "Organization", name: site.media.displayName },
-    ...(image ? { image: [image.secureUrl] } : {}), keywords: snapshot.tags.join(", "),
-  };
+    headline: snapshot.title.slice(0, 110), description: snapshot.metaDescription || snapshot.excerpt,
+    mainEntityOfPage: { "@type": "WebPage", "@id": url }, url,
+    datePublished: publishedAt?.toISOString(), dateModified: (found.updatedAt ?? publishedAt)?.toISOString(),
+    inLanguage: site.media.defaultLocale, isAccessibleForFree: true, wordCount,
+    ...(category ? { articleSection: category.name } : {}),
+    author: snapshot.authorName ? { "@type": "Person", name: snapshot.authorName } : { "@type": "Organization", name: site.media.newsroomByline, url: origin + "/" },
+    publisher: { "@type": "NewsMediaOrganization", name: site.media.displayName, url: origin + "/", logo: { "@type": "ImageObject", url: siteLogoUrl(site, origin) } },
+    ...(image ? { image: [
+      cloudinaryUrl(image.secureUrl, "f_auto,q_auto,c_fill,g_auto,w_1200,h_1200"),
+      cloudinaryUrl(image.secureUrl, "f_auto,q_auto,c_fill,g_auto,w_1200,h_900"),
+      cloudinaryUrl(image.secureUrl, "f_auto,q_auto,c_fill,g_auto,w_1200,h_675"),
+    ] } : {}),
+    keywords: snapshot.tags.join(", "),
+  }, {
+    "@context": "https://schema.org", "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Beranda", item: origin + "/" },
+      ...(category ? [{ "@type": "ListItem", position: 2, name: category.name, item: `${origin}/kategori/${category.slug}` }] : []),
+      { "@type": "ListItem", position: category ? 3 : 2, name: snapshot.title, item: url },
+    ],
+  }];
   return (
     <SiteShell site={site} current={category?.slug}>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdScript(jsonLd)} />
       <article className="site-article">
         <nav className="site-crumbs" aria-label="Lokasi halaman">
           <Link href="/">Beranda</Link>

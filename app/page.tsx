@@ -3,7 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import HeroSlider, { type HeroSlide } from "@/components/site/hero-slider";
 import RecommendTabs from "@/components/site/recommend-tabs";
 import { EmptyState, Pagination, SectionTitle, SiteShell, StoryRow, formatShortDate, formatTime } from "@/components/site/shell";
-import { cloudinaryUrl, listPublished, requestHostname, requestOrigin, resolveSite, type SiteListItem } from "@/lib/site";
+import { SITE_ROBOTS, cloudinaryUrl, jsonLdScript, listPublished, requestHostname, requestOrigin, resolveSite, siteLogoUrl, type SiteListItem } from "@/lib/site";
 import { normalizeHostname } from "@/lib/security";
 
 type SearchParams = Promise<{ page?: string; q?: string }>;
@@ -20,16 +20,20 @@ async function isAdminHost() {
   return hostname === normalizeHostname(new URL(adminBase).hostname);
 }
 
-export async function generateMetadata(): Promise<Metadata> {
+export async function generateMetadata({ searchParams }: { searchParams: SearchParams }): Promise<Metadata> {
   if (await isAdminHost()) return {};
+  const params = await searchParams;
+  const pageNumber = Math.max(1, Number(params.page) || 1);
   const site = await resolveSite();
   const origin = await requestOrigin();
   const description = site.media.description || site.theme.tagline || `Berita terbaru dari ${site.media.displayName}`;
   return {
     icons: { icon: [{ url: "/site-icon", type: "image/svg+xml" }] },
-    title: { absolute: site.media.displayName },
+    title: { absolute: pageNumber > 1 ? `${site.media.displayName} · Halaman ${pageNumber}` : site.media.displayName },
     description,
-    alternates: { canonical: origin + "/", types: { "application/rss+xml": origin + "/rss.xml" } },
+    // Search result pages are thin and endless; keep them out of the index but let crawlers follow the stories.
+    robots: params.q ? { index: false, follow: true } : SITE_ROBOTS,
+    alternates: { canonical: pageNumber > 1 ? `${origin}/?page=${pageNumber}` : origin + "/", types: { "application/rss+xml": origin + "/rss.xml" } },
     openGraph: { type: "website", siteName: site.media.displayName, title: site.media.displayName, description, url: origin + "/", locale: site.media.defaultLocale.replace("-", "_") },
   };
 }
@@ -84,8 +88,19 @@ export default async function Home({ searchParams }: { searchParams: SearchParam
     ? <ul className="site-rec-list">{items.map((item) => <li key={item.slug}><StoryRow item={item} showExcerpt={false} /></li>)}</ul>
     : <EmptyState>{empty}</EmptyState>;
 
+  const origin = await requestOrigin();
+  const jsonLd = [{
+    "@context": "https://schema.org", "@type": "WebSite", name: site.media.displayName, url: origin + "/", inLanguage: site.media.defaultLocale,
+    potentialAction: { "@type": "SearchAction", target: { "@type": "EntryPoint", urlTemplate: `${origin}/?q={search_term_string}` }, "query-input": "required name=search_term_string" },
+  }, {
+    "@context": "https://schema.org", "@type": "NewsMediaOrganization", name: site.media.displayName, url: origin + "/",
+    logo: { "@type": "ImageObject", url: siteLogoUrl(site, origin) },
+    ...(site.media.description ? { description: site.media.description } : {}),
+  }];
+
   return (
     <SiteShell site={site} current="home">
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdScript(jsonLd)} />
       {page === 1 && <HeroSlider slides={slides} />}
       <div className="site-home-grid">
         <section aria-labelledby="terbaru">

@@ -24,10 +24,20 @@ jobs:
         uses: docker/build-push-action@v6
         with:
           context: .
+          target: runtime
           tags: nnms:prod
           load: true
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+      - name: Build migration image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          target: migrate
+          tags: nnms:migrate
+          load: true
+          cache-from: type=gha
 
       - name: Prepare SSH
         run: |
@@ -38,12 +48,14 @@ jobs:
 
       - name: Send image to the server
         run: |
-          docker save nnms:prod | gzip | ssh -i ~/.ssh/deploy_key "${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}" 'gunzip | docker load'
+          docker save nnms:prod nnms:migrate | gzip | ssh -i ~/.ssh/deploy_key "${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}" 'gunzip | docker load'
 
       - name: Replace containers
         run: |
           ssh -i ~/.ssh/deploy_key "${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}" 'bash -s' <<'REMOTE'
           set -e
+          # Apply pending migrations first; if one fails, the running containers stay untouched.
+          docker run --rm --network nnms-net --env-file /opt/nnms/.env.production nnms:migrate
           docker rm -f nnms-admin nnms-public >/dev/null 2>&1 || true
           for m in admin public; do
             p=3101; [ "$m" = public ] && p=3100

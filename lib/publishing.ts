@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { db } from "@/lib/db";
 import { z } from "zod";
+import { pingIndexNow } from "@/lib/indexnow";
 
 export class PublishError extends Error { constructor(message: string, public readonly code: string, public readonly retryable: boolean) { super(message); } }
 export async function publishTarget(targetId: string) {
@@ -29,6 +30,7 @@ export async function publishTarget(targetId: string) {
       await tx.auditLog.create({ data: { actorUserId: target.createdById, mediaSiteId: target.mediaSiteId, action: "ARTICLE_PUBLISHED", entityType: "PublicationTarget", entityId: target.id, metadata: { correlationId, attemptNumber, hostname: domain.hostname, remoteUrl: articleUrl, articleVersionId: target.articleVersionId } } });
       return { attempt, updated };
     });
+    await pingIndexNow(domain.hostname, [articleUrl]);
     return result.updated;
   } catch (error) {
     const publishError = error instanceof PublishError ? error : new PublishError(error instanceof Error ? error.message : "Publishing failed.", "PUBLISH_FAILED", true);

@@ -158,12 +158,24 @@ export async function findPublished(site: Site, slug: string) {
   const target = await db.publicationTarget.findFirst({
     where: { ...listWhere(site, {}), approvedSnapshot: { path: ["slug"], equals: slug } },
     orderBy: { publishedAt: "desc" },
-    select: { publishedAt: true, approvedSnapshot: true, article: { select: { id: true, createdById: true, sourceBriefId: true, sourceBrief: { select: { contentMode: true } }, category: { select: { name: true, slug: true } } } } },
+    select: { publishedAt: true, updatedAt: true, approvedSnapshot: true, article: { select: { id: true, createdById: true, sourceBriefId: true, sourceBrief: { select: { contentMode: true } }, category: { select: { name: true, slug: true } } } } },
   });
   if (!target) return null;
   const parsed = publishedSnapshotSchema.safeParse(target.approvedSnapshot);
   if (!parsed.success) return null;
-  return { snapshot: parsed.data, publishedAt: target.publishedAt, category: target.article.category, articleId: target.article.id, authorId: target.article.createdById, blastId: target.article.sourceBrief.contentMode ? target.article.sourceBriefId : null };
+  return { snapshot: parsed.data, publishedAt: target.publishedAt, updatedAt: target.updatedAt, category: target.article.category, articleId: target.article.id, authorId: target.article.createdById, blastId: target.article.sourceBrief.contentMode ? target.article.sourceBriefId : null };
+}
+
+/** Lets Google show large thumbnails and full snippets, which Top Stories and Discover need. */
+export const SITE_ROBOTS = { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 } } as const;
+
+/** The site's logo for structured data: the uploaded logo, or the generated mark. */
+export function siteLogoUrl(site: Site, origin: string) {
+  return site.theme.logoUrl ? cloudinaryUrl(site.theme.logoUrl, "f_png,h_60") : `${origin}/site-icon`;
+}
+
+export function jsonLdScript(data: unknown) {
+  return { __html: JSON.stringify(data).replace(/</g, "\\u003c") };
 }
 
 export function cloudinaryUrl(url: string, transform: string) {
