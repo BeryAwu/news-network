@@ -1,0 +1,7 @@
+[Unit]
+Description=Serve newly added NNMS media domains (nginx + HTTPS)
+After=network-online.target postgresql.service nginx.service
+
+[Service]
+Type=oneshot
+ExecStart=/opt/nnms/bin/provision-domains.sh

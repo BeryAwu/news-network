@@ -5,7 +5,7 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { normalizeHostname } from "@/lib/security";
 import { editorialEvidenceSnapshotSchema } from "@/lib/editorial-evidence";
-import { SITE_EDITION_KEYS, defaultColorFor, defaultEditionFor, type SiteEdition } from "@/lib/site-brand";
+import { SITE_EDITION_KEYS, defaultColorFor, defaultEditionFor, type SiteEdition, SITE_FONT_KEYS, type SiteFont } from "@/lib/site-brand";
 
 export const SITE_PAGE_SIZE = 12;
 
@@ -38,13 +38,14 @@ const themeSchema = z.object({
   tagline: z.string().max(160).catch(""),
   logoUrl: z.string().url().startsWith("https://res.cloudinary.com/").nullable().catch(null),
   edition: z.enum(SITE_EDITION_KEYS).nullable().catch(null),
+  font: z.enum(SITE_FONT_KEYS).catch("edisi"),
 });
 /** What differs between media sites. A `template` key saved by the old design picker is ignored. */
-export interface SiteTheme { primary: string; tagline: string; logoUrl: string | null; edition: SiteEdition }
+export interface SiteTheme { primary: string; tagline: string; logoUrl: string | null; edition: SiteEdition; font: SiteFont }
 /** `ordinal` (see mediaOrdinal) picks a stable colour and edition when the media has not chosen one. */
 export function parseTheme(raw: unknown, ordinal = 0): SiteTheme {
   const input = typeof raw === "object" && raw !== null ? raw as Record<string, unknown> : {};
-  const parsed = themeSchema.parse({ primary: input.primary ?? null, tagline: input.tagline ?? "", logoUrl: input.logoUrl ?? null, edition: input.edition ?? null });
+  const parsed = themeSchema.parse({ primary: input.primary ?? null, tagline: input.tagline ?? "", logoUrl: input.logoUrl ?? null, edition: input.edition ?? null, font: input.font ?? "edisi" });
   return { ...parsed, primary: parsed.primary ?? defaultColorFor(ordinal), edition: parsed.edition ?? defaultEditionFor(ordinal) };
 }
 

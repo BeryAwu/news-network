@@ -17,6 +17,19 @@ export const SITE_EDITIONS = [
   { key: "sinar", label: "Sinar", hint: "Cerah: kepala rubrik berlatar warna media, kartu bergaris warna di atas." },
   { key: "tribun", label: "Tribun", hint: "Portal padat: menu berwarna media di bawah kepala putih, label rubrik kotak." },
 ] as const;
+/** Headline typeface a media can pick on top of its edition. "edisi" keeps the edition's own choice. */
+export const SITE_FONTS = [
+  { key: "edisi", label: "Ikuti gaya edisi", sample: "inherit" },
+  { key: "serif", label: "Serif klasik (Libre Baskerville)", sample: "\"Libre Baskerville\", Georgia, serif" },
+  { key: "slab", label: "Slab tegas (Zilla Slab)", sample: "\"Zilla Slab\", Rockwell, serif" },
+  { key: "padat", label: "Padat kapital (Barlow Condensed)", sample: "\"Barlow Condensed\", \"Arial Narrow\", sans-serif" },
+  { key: "modern", label: "Modern (Schibsted Grotesk)", sample: "\"Schibsted Grotesk\", Arial, sans-serif" },
+] as const;
+export type SiteFont = (typeof SITE_FONTS)[number]["key"];
+export const SITE_FONT_KEYS = SITE_FONTS.map((f) => f.key) as [SiteFont, ...SiteFont[]];
+/** The look a newly added media starts from: the same as the network's main site, told apart by colour and logo. */
+export const NEW_MEDIA_EDITION = "harian";
+
 export type SiteEdition = (typeof SITE_EDITIONS)[number]["key"];
 export const SITE_EDITION_KEYS = SITE_EDITIONS.map((e) => e.key) as [SiteEdition, ...SiteEdition[]];
 

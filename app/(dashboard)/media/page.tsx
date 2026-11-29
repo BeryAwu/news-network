@@ -4,6 +4,16 @@ import { ArrowLeft, Check, Plus } from "lucide-react";
 import { visibleMedia } from "@/lib/dashboard";
 import { hasNetworkWideScope, requireUser } from "@/lib/auth";
 import { EmptyState, PageHeading, StatusBadge } from "@/components/ui";
+import MediaStatusToggle from "@/components/media-status-toggle";
+import { readFile } from "node:fs/promises";
+
+const DOMAIN_STATE: Record<string, string> = { live: "HTTPS aktif", "waiting-dns": "Menunggu DNS diarahkan ke server", "certificate-failed": "Sertifikat HTTPS gagal, dicoba lagi tiap jam" };
+/** What the server's domain provisioner last reported for a hostname, if it has run on this machine. */
+async function domainState(hostname: string | undefined) {
+  if (!hostname || !/^[a-z0-9.-]+$/.test(hostname)) return null;
+  const state = await readFile(`${process.env.DOMAIN_STATE_DIR || "/opt/nnms/shared/domains"}/${hostname}`, "utf8").catch(() => "");
+  return DOMAIN_STATE[state.trim()] ?? null;
+}
 import MediaForm from "@/components/media-form";
 import DomainForm from "@/components/domain-actions";
 import MediaEditForm from "@/components/media-edit-form";
@@ -114,32 +124,35 @@ export default async function MediaPage({ searchParams }: { searchParams: Promis
   return <>
     <PageHeading
       title="Media saya"
-      subtitle="Setiap media punya langkah penyiapan sendiri. Selesaikan ketiganya supaya naskah bisa terbit."
+      subtitle={elevated ? "Tambah media cukup dengan nama dan domain. Nyalakan atau matikan media di sini; perubahan langsung berlaku di dashboard semua anggota tim." : "Setiap media punya langkah penyiapan sendiri. Selesaikan ketiganya supaya naskah bisa terbit."}
       action={elevated && !showForm ? <Link className="btn btn-primary" href="/media?baru=1"><Plus size={18} aria-hidden="true" />Tambah media</Link> : undefined}
     />
 
     {query.dihapus === "1" && <div role="status" className="notice notice-success"><Check size={18} aria-hidden="true" /><span>Media dihapus. Berita di media itu sudah dicabut dan alamat situsnya berhenti melayani.</span></div>}
 
     {showForm && <section aria-label="Tambah media baru" className="stack">
-      <MediaForm />
+      <MediaForm serverIp={process.env.SERVER_PUBLIC_IP} />
       {media.length > 0 && <div className="actions"><Link className="btn btn-quiet" href="/media">Tutup formulir</Link></div>}
     </section>}
 
     {media.length === 0
       ? !elevated && <EmptyState title="Belum ada media yang bisa Anda buka" detail="Minta pemilik atau admin menambahkan media, lalu memberi akun Anda akses ke media itu." />
       : <section className="stack" aria-label="Daftar media">
-        {media.map((site) => {
+        {await Promise.all(media.map(async (site) => {
           const categories = categoriesOf(site.id);
           const steps = setupSteps(site, categories.length, elevated, canEditCategories);
           const complete = steps.every((step) => step.done);
           const confirmed = site.domains.find((domain) => domain.isActive && domain.verificationStatus === "VERIFIED");
+          const serving = elevated ? await domainState(confirmed?.hostname) : null;
           return <article key={site.id} className="card media-card" aria-labelledby={`media-${site.id}`}>
             <div className="media-card-head">
               <div className="stack-sm">
                 <h2 id={`media-${site.id}`}>{site.displayName}</h2>
-                <p className="muted">{confirmed?.hostname || site.domains[0]?.hostname || "Belum ada alamat situs"}</p>
+                <p className="muted">{confirmed?.hostname || site.domains[0]?.hostname || "Belum ada alamat situs"}{serving && ` · ${serving}`}</p>
               </div>
-              <StatusBadge status={site.status} />
+              {elevated && site.domains.some((domain) => domain.isActive && domain.verificationStatus === "VERIFIED")
+                ? <MediaStatusToggle mediaSiteId={site.id} name={site.displayName} active={site.status === "ACTIVE"} />
+                : <StatusBadge status={site.status} />}
             </div>
             <SetupTracker siteId={site.id} steps={steps} />
             <div className="media-card-foot">
@@ -150,7 +163,7 @@ export default async function MediaPage({ searchParams }: { searchParams: Promis
               <Link className={complete ? "btn" : "btn btn-quiet"} href={href(site.id)}>Kelola media</Link>
             </div>
           </article>;
-        })}
+        }))}
       </section>}
   </>;
 }

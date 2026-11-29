@@ -1,5 +1,6 @@
 "use client";
-import { SITE_EDITIONS, defaultColorFor, defaultEditionFor } from "@/lib/site-brand";
+import { SITE_EDITIONS, defaultColorFor, defaultEditionFor, SITE_FONTS } from "@/lib/site-brand";
+import LogoUpload from "@/components/logo-upload";
 
 import "@/app/css/media.css";
 import { useRef, useState } from "react";
@@ -50,12 +51,13 @@ function contrastAgainstWhite(hex: string) {
 export default function MediaEditForm({ site, ordinal }: { site: Site; ordinal: number }) {
   const router = useRouter();
   const advancedRef = useRef<HTMLDetailsElement>(null);
-  const theme = (typeof site.themeConfig === "object" && site.themeConfig !== null ? site.themeConfig : {}) as { primary?: string; tagline?: string; logoUrl?: string | null; edition?: string };
+  const theme = (typeof site.themeConfig === "object" && site.themeConfig !== null ? site.themeConfig : {}) as { primary?: string; tagline?: string; logoUrl?: string | null; edition?: string; font?: string };
   const profile = site.profile;
   const [displayName, setDisplayName] = useState(site.displayName);
   const [primary, setPrimary] = useState(theme.primary || "");
   const [tagline, setTagline] = useState(theme.tagline || "");
   const [logoUrl, setLogoUrl] = useState(theme.logoUrl || "");
+  const [font, setFont] = useState(theme.font && theme.font !== "edisi" ? theme.font : "");
   const [edition, setEdition] = useState(theme.edition || "");
   const autoEdition = SITE_EDITIONS.find((e) => e.key === defaultEditionFor(ordinal))!;
   const houseColor = defaultColorFor(ordinal);
@@ -172,16 +174,19 @@ export default function MediaEditForm({ site, ordinal }: { site: Site; ordinal: 
             {help("themeTagline", "Satu kalimat di bawah nama media, maksimal 160 karakter.")}
           </div>
           <div className="field">
-            <label htmlFor={id("themeLogoUrl")}>Alamat gambar logo</label>
-            <input {...props("themeLogoUrl")} value={logoUrl} onChange={(event) => setLogoUrl(event.target.value.trim())} maxLength={500} inputMode="url" placeholder={`${LOGO_PREFIX}…`} autoComplete="off"/>
-            {help("themeLogoUrl", `Opsional. Harus gambar dari Cloudinary dan dimulai dengan ${LOGO_PREFIX}. Kosong berarti situs menampilkan nama merek.`)}
+            <label htmlFor={id("themeFont")}>Huruf judul</label>
+            <select {...props("themeFont")} value={font} onChange={(event) => setFont(event.target.value)}>
+              {SITE_FONTS.map((f) => <option key={f.key} value={f.key === "edisi" ? "" : f.key}>{f.label}</option>)}
+            </select>
+            {help("themeFont", "Huruf untuk nama media dan judul berita. Isi berita tetap memakai huruf baca yang sama.")}
           </div>
+          <LogoUpload value={logoUrl} onChange={setLogoUrl} />
         </div>
         <div className="theme-preview" style={{ "--preview-brand": brand } as React.CSSProperties} role="img" aria-label={`Pratinjau: ${displayName || "nama media"}, tagline ${tagline || "kosong"}, warna utama ${brand}`}>
           <div className="theme-preview-masthead">
             {logoValid
               ? <Image src={logoUrl} alt="" width={180} height={48} unoptimized className="theme-preview-logo"/>
-              : <strong className="theme-preview-name">{displayName || "Nama media"}</strong>}
+              : <strong className="theme-preview-name" style={{ fontFamily: SITE_FONTS.find((f) => f.key === font)?.sample }}>{displayName || "Nama media"}</strong>}
             <span className="theme-preview-tagline">{tagline || "Tagline tampil di sini"}</span>
           </div>
           <div className="theme-preview-body">

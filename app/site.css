@@ -474,3 +474,10 @@ html, body { overflow-x: clip; }
 @media (prefers-reduced-motion: reduce) {
   .site-hero-track, .site-hero-dots button, .site-share-btn, .site-prevnext a { transition: none; }
 }
+
+/* Headline typeface chosen per media in the dashboard; overrides the edition's own. */
+.site.site[data-font="serif"] { --font-headline: var(--site-font-serif), "Libre Baskerville", Georgia, serif; }
+.site.site[data-font="slab"] { --font-headline: var(--site-font-slab), "Zilla Slab", Rockwell, Georgia, serif; }
+.site.site[data-font="padat"] { --font-headline: var(--site-font-condensed), "Barlow Condensed", "Arial Narrow", sans-serif; }
+.site.site[data-font="modern"] { --font-headline: var(--font-display); }
+.site.site[data-font]:not([data-font="edisi"]) .site-brand-name { font-family: var(--font-headline); }

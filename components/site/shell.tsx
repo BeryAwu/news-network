@@ -77,7 +77,7 @@ export function SiteShell({ site, children, query = "", current }: { site: Site;
   const style = { "--brand": theme.primary, "--brand-ink": inkOn(theme.primary) } as CSSProperties;
   const year = new Date().getFullYear();
   return (
-    <div className={`site ${display.variable} ${reading.variable} ${editionSerif.variable} ${editionSlab.variable} ${editionCondensed.variable}`} data-edition={theme.edition} style={style}>
+    <div className={`site ${display.variable} ${reading.variable} ${editionSerif.variable} ${editionSlab.variable} ${editionCondensed.variable}`} data-edition={theme.edition} data-font={theme.font} style={style}>
       <a className="site-skip" href="#konten">Langsung ke isi</a>
       <div className="site-topbar">
         <div className="site-wrap site-topbar-row">
