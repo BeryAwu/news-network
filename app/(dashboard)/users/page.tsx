@@ -7,6 +7,7 @@ import UserForm from "@/components/user-form";
 import UserToggle from "@/components/user-toggle";
 import UserMedia from "@/components/user-media";
 import { roleNames } from "@/components/team-roles";
+import { memberStats } from "@/lib/owner-monitor";
 import "@/app/css/team.css";
 
 export const dynamic = "force-dynamic";
@@ -20,12 +21,13 @@ export default async function UsersPage() {
     db.user.findMany({ include: { roles: true, mediaScopes: { select: { mediaSiteId: true } } }, orderBy: { createdAt: "desc" }, take: 200 }),
     db.mediaSite.findMany({ where: { deletedAt: null }, select: { id: true, displayName: true, domains: { select: { hostname: true, isCanonical: true, isActive: true }, orderBy: [{ isCanonical: "desc" }, { createdAt: "asc" }] } }, orderBy: { displayName: "asc" } }),
   ]);
+  const stats = new Map((await memberStats()).map((s) => [s.id, s]));
   const media = mediaRows.map((item) => ({ id: item.id, displayName: item.displayName, address: (item.domains.find((domain) => domain.isActive) || item.domains[0])?.hostname || "" }));
 
   return <>
     <PageHeading
-      title="Tim dan akses"
-      subtitle="Tambahkan orang ke redaksi, tentukan peran mereka, dan pilih media yang boleh mereka buka."
+      title="Pengguna"
+      subtitle="Pantau hasil kerja tiap orang, atur peran, dan pilih media yang boleh mereka pakai. Klik nama untuk melihat riwayat blastnya."
       action={<Link className="btn btn-primary" href="#tambah-anggota"><UserPlus size={18} aria-hidden="true" />Tambah anggota</Link>}
     />
 
@@ -44,8 +46,9 @@ export default async function UsersPage() {
               const scopeIds = user.mediaScopes.map((scope) => scope.mediaSiteId);
               return <li className="member-row" key={user.id}>
                 <div className="member-id">
-                  <strong>{user.name}</strong>
+                  <Link href={`/users/${user.id}`}><strong>{user.name}</strong></Link>
                   <span className="muted">{user.email}</span>
+                  <span className="muted num">{stats.get(user.id)?.berita30 ?? 0} berita · {stats.get(user.id)?.links30 ?? 0} link terbit (30 hari) · <Link href={`/users/${user.id}`}>Lihat riwayat</Link></span>
                 </div>
                 <div className="member-access">
                   <div className="member-badges">

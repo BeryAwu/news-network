@@ -3,6 +3,7 @@ import { ArrowRight, BarChart3, BookOpen, CircleAlert, ListChecks, PenLine } fro
 import { PageHeading, StatusBadge } from "@/components/ui";
 import { DayBars, HorizontalBars, StackedBar, type Part } from "@/components/charts";
 import AutoRefresh from "@/components/auto-refresh";
+import OwnerHome from "@/components/owner-home";
 import { requireUser } from "@/lib/auth";
 import { dashboardSnapshot, type DashboardSnapshot } from "@/lib/dashboard";
 
@@ -24,6 +25,7 @@ function chooseNextStep(s: DashboardSnapshot): NextStep {
 
 export default async function DashboardPage() {
   const user = await requireUser();
+  if (user.roles.some((assignment) => assignment.role === "OWNER")) return <OwnerHome name={user.name} />;
   const snapshot = await dashboardSnapshot(user.id);
   const { counts } = snapshot;
   const st = counts.articleStatuses;

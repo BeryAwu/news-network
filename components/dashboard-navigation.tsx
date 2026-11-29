@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import NewsroomLogo from "@/components/newsroom-logo";
-import { Activity, BarChart3, BookOpen, LayoutDashboard, ListChecks, Menu, Newspaper, PenLine, Plug, Users, X, type LucideIcon } from "lucide-react";
+import { Activity, BarChart3, BookOpen, History, LayoutDashboard, ListChecks, Menu, Newspaper, PenLine, Plug, Users, X, type LucideIcon } from "lucide-react";
 
 interface NavItem { label: string; href: string; icon: LucideIcon; showsReviewCount?: boolean; /** Hidden unless the user has one of these roles. Empty means everyone. */ roles?: string[] }
 const sections: { title: string; items: NavItem[] }[] = [
@@ -32,7 +32,30 @@ const sections: { title: string; items: NavItem[] }[] = [
   },
 ];
 
-const allItems = sections.flatMap((section) => section.items);
+/** The owner watches the newsroom instead of writing in it, so their menu has no writing or blasting. */
+const ownerSections: { title: string; items: NavItem[] }[] = [
+  {
+    title: "Pantauan",
+    items: [
+      { label: "Ringkasan", href: "/dashboard", icon: LayoutDashboard },
+      { label: "Aktivitas pengguna", href: "/activity", icon: History },
+      { label: "Semua berita", href: "/blasts", icon: ListChecks },
+      { label: "Analitik", href: "/reports", icon: BarChart3 },
+    ],
+  },
+  {
+    title: "Kelola",
+    items: [
+      { label: "Media dan website", href: "/media", icon: Newspaper },
+      { label: "Pengguna", href: "/users", icon: Users },
+      { label: "Kesehatan sistem", href: "/monitoring", icon: Activity },
+      { label: "Koneksi layanan", href: "/settings", icon: Plug },
+    ],
+  },
+  { title: "Bantuan", items: [{ label: "Panduan", href: "/guide", icon: BookOpen }] },
+];
+
+const allItems = [...sections, ...ownerSections].flatMap((section) => section.items);
 const isActive = (pathname: string, href: string) => pathname === href || (href !== "/dashboard" && pathname.startsWith(`${href}/`));
 
 /** Sidebar, mobile drawer and topbar. `footer` is the server-rendered user panel (it holds the logout server action). */
@@ -40,10 +63,10 @@ export function DashboardShell({ reviewCount, roles, footer, children }: { revie
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
-  const visibleSections = sections
+  const visibleSections = (roles.includes("OWNER") ? ownerSections : sections)
     .map((section) => ({ ...section, items: section.items.filter((item) => !item.roles || item.roles.some((role) => roles.includes(role))) }))
     .filter((section) => section.items.length > 0);
-  const currentLabel = allItems.find((item) => isActive(pathname, item.href))?.label ?? "Newsroom";
+  const currentLabel = visibleSections.flatMap((section) => section.items).find((item) => isActive(pathname, item.href))?.label ?? allItems.find((item) => isActive(pathname, item.href))?.label ?? "Newsroom";
 
   useEffect(() => {
     function closeOnEscape(event: KeyboardEvent) {

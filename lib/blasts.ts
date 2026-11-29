@@ -82,12 +82,13 @@ function summarize(blast: LoadedBlast, status: BlastStatus): Pick<BlastListItem,
   };
 }
 
-export interface BlastListOptions { from?: Date; to?: Date; liveOnly?: boolean; search?: string; status?: string }
+export interface BlastListOptions { from?: Date; to?: Date; liveOnly?: boolean; search?: string; status?: string; /** Only berita written by this account (network-wide viewers only). */ authorId?: string }
 
 export async function listBlasts(userId: string, page = 1, take = 20, opts: BlastListOptions = {}) {
   const wide = await hasNetworkWideScope(userId);
   // A topic saved by the wizard but never started (the second call failed) has no content yet and is not a blast.
   const where: Prisma.SourceBriefWhereInput = { archivedAt: null, OR: [{ contentMode: { not: null } }, { articles: { some: {} } }], ...(wide ? {} : { createdById: userId }) };
+  if (opts.authorId && wide) where.createdById = opts.authorId;
   if (opts.search) {
     const q = opts.search.trim();
     where.AND = [{ OR: [{ workingTitle: { contains: q, mode: "insensitive" } }, { narrative: { contains: q, mode: "insensitive" } }] }];

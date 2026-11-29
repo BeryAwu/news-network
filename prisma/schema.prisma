@@ -569,6 +569,7 @@ model AuditLog {
 
   @@index([mediaSiteId, createdAt])
   @@index([entityType, entityId, createdAt])
+  @@index([actorUserId, createdAt])
 }
 
 /// Secrets and settings the owner changes from the dashboard instead of the server environment.
