@@ -1,4 +1,6 @@
-# Builds the image on GitHub's runner (not on the laptop or the VPS) and replaces the two containers over SSH.
+# Builds on GitHub's runner and ships a Next.js standalone release to the VPS, where pm2 runs it as "nnms".
+# Server layout: /opt/nnms/releases/<sha>, /opt/nnms/current -> active release, secrets in /opt/nnms/.env.production,
+# pm2 config in /opt/nnms/ecosystem.config.cjs (port 3510, behind nginx).
 # Required repository secrets: DEPLOY_SSH_KEY (private key allowed to log in as DEPLOY_USER), DEPLOY_HOST, DEPLOY_USER.
 name: Deploy
 
@@ -14,30 +16,32 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 30
+    env:
+      RELEASE: ${{ github.sha }}
     steps:
       - uses: actions/checkout@v4
 
-      - uses: docker/setup-buildx-action@v3
-
-      - name: Build image
-        uses: docker/build-push-action@v6
+      - uses: actions/setup-node@v4
         with:
-          context: .
-          target: runtime
-          tags: nnms:prod
-          load: true
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          node-version: 20
+          cache: npm
 
-      - name: Build migration image
-        uses: docker/build-push-action@v6
-        with:
-          context: .
-          target: migrate
-          tags: nnms:migrate
-          load: true
-          cache-from: type=gha
+      - name: Install and build
+        run: |
+          npm ci
+          npm run build
+
+      - name: Package release
+        run: |
+          set -e
+          cp -r .next/static .next/standalone/.next/
+          [ -d public ] && cp -r public .next/standalone/ || true
+          # The migration bundle: Prisma CLI plus the schema and migrations, run once on the server before the switch.
+          mkdir -p .next/standalone/migrate
+          cp -r prisma prisma.config.ts .next/standalone/migrate/
+          npm install --prefix .next/standalone/migrate --no-save --no-audit --no-fund --no-package-lock prisma@6.19.3 dotenv@16
+          tar -C .next/standalone --exclude=./.env --exclude='./.env.*' -czf release.tgz .
 
       - name: Prepare SSH
         run: |
@@ -46,25 +50,35 @@ jobs:
           chmod 600 ~/.ssh/deploy_key
           ssh-keyscan -H "${{ secrets.DEPLOY_HOST }}" >> ~/.ssh/known_hosts
 
-      - name: Send image to the server
+      - name: Upload release
         run: |
-          docker save nnms:prod nnms:migrate | gzip | ssh -i ~/.ssh/deploy_key "${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}" 'gunzip | docker load'
+          ssh -i ~/.ssh/deploy_key "${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}" "mkdir -p /opt/nnms/releases/$RELEASE"
+          ssh -i ~/.ssh/deploy_key "${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}" "tar -xzf - -C /opt/nnms/releases/$RELEASE" < release.tgz
 
-      - name: Replace containers
+      - name: Migrate, switch and restart
         run: |
-          ssh -i ~/.ssh/deploy_key "${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}" 'bash -s' <<'REMOTE'
+          ssh -i ~/.ssh/deploy_key "${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}" "RELEASE=$RELEASE bash -s" <<'REMOTE'
           set -e
-          # Apply pending migrations first; if one fails, the running containers stay untouched.
-          docker run --rm --network nnms-net --env-file /opt/nnms/.env.production nnms:migrate
-          docker rm -f nnms-admin nnms-public >/dev/null 2>&1 || true
-          for m in admin public; do
-            p=3101; [ "$m" = public ] && p=3100
-            docker run -d --name "nnms-$m" --restart unless-stopped --network nnms-net --memory 256m \
-              --env-file /opt/nnms/.env.production -e APP_MODE="$m" -p "127.0.0.1:$p:3000" nnms:prod >/dev/null
-            docker network connect saturoom-app_edge "nnms-$m"
-          done
-          docker image prune -f >/dev/null
+          cd /opt/nnms
+          NEW="/opt/nnms/releases/$RELEASE"
+          PREV="$(readlink -f current || true)"
+
+          # Pending migrations first; if one fails, the running release stays untouched.
+          (cd "$NEW/migrate" && node --env-file=/opt/nnms/.env.production node_modules/prisma/build/index.js migrate deploy)
+          rm -rf "$NEW/migrate"
+
+          ln -sfn "$NEW" current.tmp && mv -Tf current.tmp current
+          pm2 restart nnms --update-env >/dev/null
           sleep 8
-          curl -fsS -o /dev/null -H "Host: $(grep '^ADMIN_BASE_URL=' /opt/nnms/.env.production | cut -d= -f2- | sed 's#https\?://##; s#/.*##')" http://localhost:3101/login
-          test "$(curl -s -o /dev/null -w '%{http_code}' -H 'Host: health.invalid' http://localhost:3100/robots.txt)" = 200
+
+          ADMIN_HOST="$(grep '^ADMIN_BASE_URL=' .env.production | cut -d= -f2- | sed 's#https\?://##; s#/.*##')"
+          if ! curl -fsS -o /dev/null -H "Host: $ADMIN_HOST" http://127.0.0.1:3510/login; then
+            echo "Health check failed; rolling back to $PREV"
+            if [ -n "$PREV" ] && [ "$PREV" != "$NEW" ]; then ln -sfn "$PREV" current.tmp && mv -Tf current.tmp current && pm2 restart nnms --update-env >/dev/null; fi
+            exit 1
+          fi
+
+          # Keep the newest 3 releases and never the active one.
+          ls -1dt releases/*/ | tail -n +4 | while read -r old; do [ "$(readlink -f "$old")" != "$NEW" ] && rm -rf "$old"; done
+          echo "Deployed $RELEASE"
           REMOTE
